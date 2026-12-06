@@ -6,8 +6,11 @@ from models.base import Base
 from database import engine
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
-from threading import Lock
+import asyncio
+import os
+from threading import Event, Lock, Thread
 
+from services.vibration import collect_vibration
 Base.metadata.create_all(bind=engine)
 
 @asynccontextmanager
