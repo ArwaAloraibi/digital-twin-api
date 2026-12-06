@@ -1,5 +1,6 @@
 import re
 import serial
+from time import monotonic, time
 
 SERIAL_LINE = re.compile(
     r"^RMS=(\d+(?:\.\d+)?) g \| thr=(\d+(?:\.\d+)?) "
@@ -31,3 +32,28 @@ def stream_vibration(port, stop_event):
             reading = read_vibration(device)
             if reading is not None:
                 yield reading
+
+def collect_vibration(port, stop_event, state, lock):
+    alarm_events = 0
+
+    while not stop_event.is_set():
+        previous_alarm = None
+
+        try:
+            for reading in stream_vibration(port, stop_event):
+                alarm = reading["alarm"]
+                if previous_alarm is False and alarm:
+                    alarm_events += 1
+
+                with lock:
+                    state["reading"] = {**reading, "received_at": time()}
+                    state["last_seen"] = monotonic()
+                    state["alarm_events"] = alarm_events
+
+                previous_alarm = alarm
+
+        except (serial.SerialException, OSError):
+            with lock:
+                state["reading"] = None
+
+            stop_event.wait(1)
