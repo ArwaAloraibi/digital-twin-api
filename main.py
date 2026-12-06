@@ -21,7 +21,23 @@ async def lifespan(app: FastAPI):
         "alarm_events": 0,
     }
     app.state.vibration_lock = Lock()
-    yield
+    port = os.getenv("VIBRATION_PORT")
+    if not port:
+        yield
+        return
+
+    stop_event = Event()
+    reader = Thread(
+        target=collect_vibration,
+        args=(port, stop_event, app.state.vibration, app.state.vibration_lock),
+    )
+    reader.start()
+
+    try:
+        yield
+    finally:
+        stop_event.set()
+        await asyncio.to_thread(reader.join)
 
 
 app = FastAPI(lifespan=lifespan)
