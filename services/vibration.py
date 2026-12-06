@@ -24,3 +24,10 @@ def read_vibration(device):
         return None
 
     return parse_vibration_line(raw_line.decode("ascii", errors="replace"))
+
+def stream_vibration(port, stop_event):
+    with serial.Serial(port, baudrate=115200, timeout=0.5) as device:
+        while not stop_event.is_set():
+            reading = read_vibration(device)
+            if reading is not None:
+                yield reading
