@@ -1,5 +1,5 @@
 import re
-
+import serial
 
 SERIAL_LINE = re.compile(
     r"^RMS=(\d+(?:\.\d+)?) g \| thr=(\d+(?:\.\d+)?) "
