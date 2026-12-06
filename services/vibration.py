@@ -17,3 +17,10 @@ def parse_vibration_line(line):
         "threshold_g": float(match[2]),
         "alarm": match[3] == "1",
     }
+
+def read_vibration(device):
+    raw_line = device.readline(256)
+    if not raw_line.endswith(b"\n"):
+        return None
+
+    return parse_vibration_line(raw_line.decode("ascii", errors="replace"))
