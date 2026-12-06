@@ -58,6 +58,7 @@ app.add_middleware(
 app.include_router(MachinesRouter, prefix="/api")
 app.include_router(Sensors_dataRouter, prefix="/api")
 app.include_router(UserRouter, prefix="/api")
+app.include_router(VibrationRouter, prefix="/api")
 
 @app.get('/')
 def home():
