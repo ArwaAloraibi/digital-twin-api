@@ -5,6 +5,8 @@ from controllers.users import router as UserRouter
 from models.base import Base
 from database import engine
 from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
+from threading import Lock
 
 Base.metadata.create_all(bind=engine)
 
