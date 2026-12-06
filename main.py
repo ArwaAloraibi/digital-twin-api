@@ -10,8 +10,18 @@ from threading import Lock
 
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.vibration = {
+        "reading": None,
+        "last_seen": 0.0,
+        "alarm_events": 0,
+    }
+    app.state.vibration_lock = Lock()
+    yield
 
+
+app = FastAPI(lifespan=lifespan)
 origins = [
     "http://127.0.0.1:5173",
     "http://localhost:5173"
