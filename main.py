@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from controllers.machines import router as MachinesRouter
 from controllers.sensors_data import router as Sensors_dataRouter
 from controllers.users import router as UserRouter
+from controllers.vibration import router as VibrationRouter
 from models.base import Base
 from database import engine
 from fastapi.middleware.cors import CORSMiddleware
